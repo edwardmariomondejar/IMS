@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import express, { Request, Response } from 'express';
+import 'dotenv/config';
+import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
@@ -957,11 +958,74 @@ function resolveProgramRoutingByConcernCategory(
   };
 }
 
+function getConfiguredAppBaseUrl(): string {
+  const raw = (process.env.APP_URL || '').trim();
+  if (!raw || raw === 'MY_APP_URL') {
+    return '';
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return raw.replace(/\/+$/, '');
+    }
+  } catch {
+    // Ignore invalid APP_URL values
+  }
+  return '';
+}
+
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+  const isProduction = process.env.NODE_ENV === 'production';
 
-  app.use(express.json());
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = new Set<string>([
+    'https://ims.dole12.com',
+    'https://www.ims.dole12.com',
+  ]);
+  const configuredBaseUrl = getConfiguredAppBaseUrl();
+  if (configuredBaseUrl) {
+    try {
+      allowedOrigins.add(new URL(configuredBaseUrl).origin);
+    } catch {
+      // Already validated above
+    }
+  }
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+
+    if (isProduction) {
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+      }
+    }
+
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && origin.length > 0 && req.path.startsWith('/api')) {
+      const isLocalOrigin = !isProduction && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+      if (allowedOrigins.has(origin) || isLocalOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      }
+      if (req.method === 'OPTIONS') {
+        return res.status(204).end();
+      }
+    }
+
+    next();
+  });
+
+  app.use(express.json({ limit: '15mb' }));
 
   // Simple auth token verification helper
   const getAuthUser = (req: Request): User | null => {
@@ -1409,16 +1473,19 @@ async function startServer() {
       // Check if email notification already sent
       const existingEmail = db.emailNotifications.find(e => e.referenceNumber === referral.referenceNumber);
       if (!existingEmail) {
+        const configuredBase = getConfiguredAppBaseUrl();
+        const relativeFeedbackUrl = `/feedback?ref=${referral.referenceNumber}&token=${referral.feedbackToken}`;
+        const absoluteFeedbackLink = configuredBase ? `${configuredBase}${relativeFeedbackUrl}` : relativeFeedbackUrl;
         const newEmail: EmailNotification = {
           id: `em-${Date.now()}`,
           recipientEmail: referral.ofwEmail,
           recipientName: referral.ofwName,
           referenceNumber: referral.referenceNumber,
           subject: 'DMW IMS – Feedback Request',
-          body: `Dear ${referral.ofwName},\n\nYour concern with reference number ${referral.referenceNumber} has been addressed.\n\nWe would appreciate your feedback regarding the assistance you received.\n\nProvide Feedback:\nThank you for helping us improve our services.\n\nDepartment of Migrant Workers – Regional Office XII`,
+          body: `Dear ${referral.ofwName},\n\nYour concern with reference number ${referral.referenceNumber} has been addressed.\n\nWe would appreciate your feedback regarding the assistance you received.\n\nProvide Feedback: ${absoluteFeedbackLink}\nThank you for helping us improve our services.\n\nDepartment of Migrant Workers – Regional Office XII`,
           dateSent: new Date().toISOString(),
           status: 'Delivered',
-          feedbackUrl: `/feedback?ref=${referral.referenceNumber}&token=${referral.feedbackToken}`,
+          feedbackUrl: relativeFeedbackUrl,
           feedbackToken: referral.feedbackToken
         };
         db.emailNotifications.unshift(newEmail);
@@ -7368,8 +7435,19 @@ async function startServer() {
   });
 
 
+  // Production-safe API error handler (no stack trace leaks)
+  app.use('/api', (err: any, _req: Request, res: Response, _next: NextFunction) => {
+    const statusCode = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
+    if (statusCode >= 500) {
+      console.error('Unhandled API error:', err?.message || err);
+    }
+    res.status(statusCode).json({
+      error: statusCode === 400 ? 'Invalid request payload.' : 'An unexpected server error occurred.'
+    });
+  });
+
   // Vite integration or static file serving
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

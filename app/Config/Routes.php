@@ -43,6 +43,7 @@ $routes->post('chatbot/ask', 'ChatbotController::ask');
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::attemptLogin');
 $routes->match(['get', 'post'], 'logout', 'AuthController::logout');
+$routes->get('documents/download/(:segment)', 'DocumentController::download/$1', ['filter' => 'auth']);
 
 /*
  * --------------------------------------------------------------------

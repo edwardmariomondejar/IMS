@@ -59,9 +59,14 @@
                 <?php else: ?>
                     <div class="space-y-2">
                         <?php foreach ($referral['documents'] as $doc): ?>
-                            <div class="flex items-center justify-between p-3 rounded-lg border border-slate-200 text-xs bg-slate-50">
-                                <span class="font-medium text-slate-800"><?= esc($doc['fileName']) ?></span>
-                                <span class="text-slate-500 font-mono"><?= esc($doc['fileSize']) ?></span>
+                            <div class="flex items-center justify-between p-3 rounded-lg border border-slate-200 text-xs bg-slate-50 gap-3">
+                                <span class="font-medium text-slate-800 truncate"><?= esc($doc['fileName']) ?></span>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <span class="text-slate-500 font-mono"><?= esc($doc['fileSize']) ?></span>
+                                    <?php if (!empty($doc['fileUrl'])): ?>
+                                        <a href="<?= esc($doc['fileUrl']) ?>" class="font-semibold text-blue-700 hover:text-blue-900">Download</a>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     </div>

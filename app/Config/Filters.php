@@ -36,14 +36,22 @@ class Filters extends BaseConfig
     public array $globals = [
         'before' => [
             // 'honeypot',
-            // 'csrf' => ['except' => ['api/*']],
+            'csrf' => ['except' => ['api/*']],
             'invalidchars',
         ],
         'after' => [
-            'toolbar',
             'secureheaders',
         ],
     ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (!defined('ENVIRONMENT') || ENVIRONMENT !== 'production') {
+            $this->globals['after'][] = 'toolbar';
+        }
+    }
 
     /**
      * List of filter aliases that works on a

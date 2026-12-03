@@ -26,14 +26,14 @@ class Database extends Config
      */
     public array $default = [
         'DSN'      => '',
-        'hostname' => 'localhost',
-        'username' => 'root',
+        'hostname' => '',
+        'username' => '',
         'password' => '',
-        'database' => 'dmw_region12_ims',
+        'database' => '',
         'DBDriver' => 'MySQLi',
         'DBPrefix' => '',
         'pConnect' => false,
-        'DBDebug'  => true,
+        'DBDebug'  => false,
         'charset'  => 'utf8mb4',
         'DBCollat' => 'utf8mb4_general_ci',
         'swapPre'  => '',
@@ -72,6 +72,25 @@ class Database extends Config
     public function __construct()
     {
         parent::__construct();
+
+        $isProduction = (defined('ENVIRONMENT') && ENVIRONMENT === 'production');
+
+        $this->default['hostname'] = (string) (env('database.default.hostname') ?? ($isProduction ? '' : 'localhost'));
+        $this->default['username'] = (string) (env('database.default.username') ?? ($isProduction ? '' : 'root'));
+        $this->default['password'] = (string) (env('database.default.password') ?? '');
+        $this->default['database'] = (string) (env('database.default.database') ?? ($isProduction ? '' : 'dmw_region12_ims'));
+        $this->default['DBDriver'] = (string) (env('database.default.DBDriver') ?? 'MySQLi');
+        $this->default['port']     = (int) (env('database.default.port') ?? 3306);
+
+        $envDebug = env('database.default.DBDebug');
+        $this->default['DBDebug'] = $envDebug !== null
+            ? filter_var($envDebug, FILTER_VALIDATE_BOOLEAN)
+            : !$isProduction;
+
+        $envEncrypt = env('database.default.encrypt');
+        if ($envEncrypt !== null) {
+            $this->default['encrypt'] = filter_var($envEncrypt, FILTER_VALIDATE_BOOLEAN);
+        }
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite.

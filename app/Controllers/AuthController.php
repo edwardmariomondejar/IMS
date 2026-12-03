@@ -59,6 +59,9 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Account is deactivated. Please contact the DMW Administrator.');
         }
 
+        // Regenerate session ID upon authentication to prevent session fixation
+        $this->session->regenerate(true);
+
         // Set session data
         $this->session->set([
             'isLoggedIn' => true,

@@ -10,14 +10,14 @@ use CodeIgniter\Config\BaseConfig;
 class App extends BaseConfig
 {
     /**
-     * Base URL for the application
+     * Base URL for the application (Production default: https://ims.dole12.com/)
      */
-    public string $baseURL = 'http://localhost:3000/';
+    public string $baseURL = 'https://ims.dole12.com/';
 
     /**
      * Allowed host names
      */
-    public array $allowedHostnames = ['localhost', '127.0.0.1'];
+    public array $allowedHostnames = ['ims.dole12.com', 'www.ims.dole12.com'];
 
     /**
      * Index file (clean URLs without index.php)
@@ -55,9 +55,9 @@ class App extends BaseConfig
     public string $charset = 'UTF-8';
 
     /**
-     * Force Global Secure Requests
+     * Force Global Secure Requests (HTTPS enforced in production)
      */
-    public bool $forceGlobalSecureRequests = false;
+    public bool $forceGlobalSecureRequests = true;
 
     /**
      * Session Driver
@@ -68,7 +68,7 @@ class App extends BaseConfig
     public string $sessionSavePath = WRITEPATH . 'session';
     public bool $sessionMatchIP = false;
     public int $sessionTimeToUpdate = 300;
-    public bool $sessionRegenerateDestroy = false;
+    public bool $sessionRegenerateDestroy = true;
 
     /**
      * Cookie settings
@@ -76,7 +76,7 @@ class App extends BaseConfig
     public string $cookiePrefix = '';
     public string $cookieDomain = '';
     public string $cookiePath = '/';
-    public bool $cookieSecure = false;
+    public bool $cookieSecure = true;
     public bool $cookieHTTPOnly = true;
     public ?string $cookieSameSite = 'Lax';
 
@@ -89,4 +89,50 @@ class App extends BaseConfig
      * CSRF Protection
      */
     public bool $CSRFProtection = true;
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        $isProduction = (defined('ENVIRONMENT') && ENVIRONMENT === 'production');
+
+        $envBaseUrl = env('app.baseURL');
+        if (is_string($envBaseUrl) && trim($envBaseUrl) !== '') {
+            $this->baseURL = rtrim(trim($envBaseUrl), '/') . '/';
+        } elseif (!$isProduction) {
+            $this->baseURL = 'http://localhost:3000/';
+        }
+
+        $envHosts = env('app.allowedHostnames');
+        if (is_string($envHosts) && trim($envHosts) !== '') {
+            $this->allowedHostnames = array_values(array_filter(array_map('trim', explode(',', $envHosts))));
+        } elseif (!$isProduction) {
+            $this->allowedHostnames = ['localhost', '127.0.0.1', 'ims.dole12.com'];
+        }
+
+        $envForceHttps = env('app.forceGlobalSecureRequests');
+        $this->forceGlobalSecureRequests = $envForceHttps !== null
+            ? filter_var($envForceHttps, FILTER_VALIDATE_BOOLEAN)
+            : $isProduction;
+
+        $envCookieSecure = env('app.cookieSecure');
+        $this->cookieSecure = $envCookieSecure !== null
+            ? filter_var($envCookieSecure, FILTER_VALIDATE_BOOLEAN)
+            : $isProduction;
+
+        $envSameSite = env('app.cookieSameSite');
+        if (is_string($envSameSite) && trim($envSameSite) !== '') {
+            $this->cookieSameSite = trim($envSameSite);
+        }
+
+        $envProxyIPs = env('app.proxyIPs');
+        if (is_string($envProxyIPs) && trim($envProxyIPs) !== '') {
+            foreach (explode(',', $envProxyIPs) as $pair) {
+                $parts = array_map('trim', explode('=>', $pair));
+                if (count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '') {
+                    $this->proxyIPs[$parts[0]] = $parts[1];
+                }
+            }
+        }
+    }
 }

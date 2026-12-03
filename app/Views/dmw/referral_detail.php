@@ -138,9 +138,14 @@
                     <div class="text-slate-400 py-2">No documents attached.</div>
                 <?php else: ?>
                     <?php foreach ($referral['documents'] as $doc): ?>
-                        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
                             <span class="font-medium text-slate-800 truncate mr-2"><?= esc($doc['fileName']) ?></span>
-                            <span class="text-slate-500 text-[10px] shrink-0 font-mono"><?= esc($doc['fileSize']) ?></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-slate-500 text-[10px] font-mono"><?= esc($doc['fileSize']) ?></span>
+                                <?php if (!empty($doc['fileUrl'])): ?>
+                                    <a href="<?= esc($doc['fileUrl']) ?>" class="text-[11px] font-semibold text-blue-700 hover:text-blue-900">Download</a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

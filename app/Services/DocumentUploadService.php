@@ -64,16 +64,22 @@ class DocumentUploadService
             mkdir($targetDir, 0755, true);
         }
 
+        $htaccessPath = $targetDir . DIRECTORY_SEPARATOR . '.htaccess';
+        if (!is_file($htaccessPath)) {
+            @file_put_contents($htaccessPath, "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n");
+        }
+
         $file->move($targetDir, $newName);
 
         return [
             'id'         => 'doc-' . uniqid(),
             'referralId' => $referralId,
             'fileName'   => $file->getClientName(),
+            'storedName' => $newName,
             'fileType'   => $file->getClientMimeType(),
             'fileSize'   => round($file->getSize() / 1024, 1) . ' KB',
             'uploadDate' => date('Y-m-d H:i:s'),
-            'fileUrl'    => base_url('uploads/documents/' . $newName),
+            'fileUrl'    => base_url('documents/download/' . $newName),
         ];
     }
 }
