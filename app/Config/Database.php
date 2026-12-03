@@ -26,7 +26,7 @@ class Database extends Config
      */
     public array $default = [
         'DSN'      => '',
-        'hostname' => 'localhost',
+        'hostname' => 'https://ims.dmw12.com',
         'username' => 'ims_db_user',
         'password' => 'ims_db_password',
         'database' => 'ims_db',
