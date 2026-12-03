@@ -1,0 +1,109 @@
+{
+  "cleanupDate": "2026-10-18T11:14:02.075Z",
+  "taskSummary": "OFW Database Duplicate Cleanup and Referential Integrity Verification",
+  "summaryMetrics": {
+    "duplicatesIdentified": 1,
+    "duplicatesMerged": 1,
+    "duplicatesRemoved": 1,
+    "uncertainMatchesFlaggedForReview": 5,
+    "totalValidOfwsPreserved": 13
+  },
+  "backupInformation": {
+    "primaryBackupPath": "data/backups/db-backup-pre-cleanup-2026-10-18T11-13-09-498Z.json",
+    "standardBackupPath": "data/db.backup.json",
+    "backupVerified": true
+  },
+  "mergedAndRemovedDuplicates": [
+    {
+      "action": "Merged & Safely Removed",
+      "survivorRecord": {
+        "id": "ofw-1790585838746-l0cm",
+        "ofwId": "OFW-12-9104",
+        "name": "Rosalinda O. Morales",
+        "contactNumber": "0918-222-3344",
+        "email": "rosalinda.morales@gmail.com",
+        "municipalityCity": "Koronadal City",
+        "province": "South Cotabato",
+        "barangay": "General Paulino Santos (GPS)",
+        "countryOfEmployment": "Singapore",
+        "dateRegistered": "2026-09-28T08:57:18.746Z"
+      },
+      "duplicateRecord": {
+        "id": "ofw-1792321677227",
+        "ofwId": "OFW-12-8814",
+        "name": "Rosalinda O. Morales",
+        "contactNumber": "0917-555-1234",
+        "municipalityCity": "Koronadal City",
+        "dateRegistered": "2026-10-18T11:07:57.227Z"
+      },
+      "preservationStatus": "All associated referrals (DMW12-2026-000008, 000009, 000010), endorsements (DMW12-END-2026-000004), and walk-in intakes (DMW12-2026-000008) are linked to master record OFW-12-9104."
+    }
+  ],
+  "flaggedUncertainMatches": [
+    {
+      "id": "flag-001",
+      "flagType": "EMAIL_IDENTITY_MISMATCH",
+      "severity": "MEDIUM",
+      "subjectName": "Juan Dela Cruz",
+      "ofwId": "OFW-12-8821",
+      "recordId": "ofw-001",
+      "discrepancy": "Recorded email (juanita.perez78@gmail.com) does not match OFW full name (Juan Dela Cruz).",
+      "recommendation": "Verify whether email belongs to a dependent/spouse or if a typographical error occurred during intake.",
+      "status": "Pending Review",
+      "dateFlagged": "2026-10-18T11:13:53.824Z",
+      "resolutionNotes": ""
+    },
+    {
+      "id": "flag-002",
+      "flagType": "CROSS_RECORD_IDENTITY_MISMATCH",
+      "severity": "HIGH",
+      "subjectName": "Pedro Reyes",
+      "ofwId": "ofw-002",
+      "referenceNumber": "DMW12-2026-000002",
+      "discrepancy": "Referral DMW12-2026-000002 records OFW Name as \"Pedro Reyes\", but references database key ofw-002 which is registered to \"Danilo M. Magbanua\" (OFW-12-9034).",
+      "recommendation": "Focal officer should review intake history to confirm if Pedro Reyes is a new OFW needing separate registration, or if referral was mislinked.",
+      "status": "Pending Review",
+      "dateFlagged": "2026-10-18T11:13:53.824Z",
+      "resolutionNotes": ""
+    },
+    {
+      "id": "flag-003",
+      "flagType": "WALK_IN_CLIENT_MISMATCH",
+      "severity": "MEDIUM",
+      "subjectName": "Maria Santos",
+      "ofwId": "OFW-12-9034",
+      "referenceNumber": "DMW12-2026-000006",
+      "discrepancy": "Walk-in ticket DMW12-2026-000006 records client name \"Maria Santos\", but ofwId is mapped to \"Danilo M. Magbanua\".",
+      "recommendation": "Confirm whether Maria Santos is an authorized representative/immediate family member of OFW Danilo M. Magbanua.",
+      "status": "Pending Review",
+      "dateFlagged": "2026-10-18T11:13:53.824Z",
+      "resolutionNotes": ""
+    },
+    {
+      "id": "flag-004",
+      "flagType": "WALK_IN_CLIENT_MISMATCH",
+      "severity": "HIGH",
+      "subjectName": "Pedro Reyes",
+      "ofwId": "OFW-12-9150",
+      "referenceNumber": "DMW12-2026-000007",
+      "discrepancy": "Walk-in ticket DMW12-2026-000007 records client name \"Pedro Reyes\", but ofwId is mapped to \"Grace L. Alcantara\".",
+      "recommendation": "Verify PACD intake sheet and assign separate OFW record for Pedro Reyes if applicable.",
+      "status": "Pending Review",
+      "dateFlagged": "2026-10-18T11:13:53.824Z",
+      "resolutionNotes": ""
+    },
+    {
+      "id": "flag-005",
+      "flagType": "UNLINKED_ENDORSEMENT_RECORD",
+      "severity": "LOW",
+      "subjectName": "Ana Lim",
+      "ofwId": "OFW-12-8824",
+      "referenceNumber": "DMW12-END-2026-000002",
+      "discrepancy": "Inter-agency endorsement DMW12-END-2026-000002 exists for \"Ana Lim\" (OFW-12-8824), but no matching master profile exists in ofwRecords.",
+      "recommendation": "Verify if OFW master profile was archived or if a formal master registration should be established.",
+      "status": "Pending Review",
+      "dateFlagged": "2026-10-18T11:13:53.824Z",
+      "resolutionNotes": ""
+    }
+  ]
+}

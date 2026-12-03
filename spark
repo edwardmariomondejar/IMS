@@ -1,0 +1,26 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * --------------------------------------------------------------------
+ * CodeIgniter 4 command-line tool (spark)
+ * --------------------------------------------------------------------
+ */
+
+define('SPARKED', true);
+
+// Path to the front controller
+define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR);
+
+// Ensure current directory is pointing to the front controller's directory
+chdir(FCPATH);
+
+// Load our paths config file
+require realpath(FCPATH . '../app/Config/Paths.php') ?: FCPATH . '../app/Config/Paths.php';
+
+$paths = new Config\Paths();
+
+// Location of the framework bootstrap file.
+require realpath($paths->systemDirectory . '/Boot.php') ?: $paths->systemDirectory . '/Boot.php';
+
+exit(CodeIgniter\Boot::bootSpark($paths));

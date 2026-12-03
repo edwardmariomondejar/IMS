@@ -1,0 +1,6 @@
+{
+  "name": "DMW Region XII Inquiry Management System (IMS)",
+  "description": "Department of Migrant Workers Region XII Inquiry Management System (IMS) for OFW inquiry, assistance referrals, tracking, and feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
