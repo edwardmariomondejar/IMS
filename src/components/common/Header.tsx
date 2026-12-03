@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Mail, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { User } from '../../types';
 
 interface HeaderProps {
@@ -25,51 +25,12 @@ export const Header: React.FC<HeaderProps> = ({
   onLoginClick,
   onLogout,
   onLogoutClick,
-  onOpenEmails,
-  onOpenEmailModal,
-  unreadEmailCount = 0,
-  onOpenAccessTest,
 }) => {
   const handleLogin = () => (onOpenLogin || onLoginClick)?.();
   const handleLogout = () => (onLogout || onLogoutClick)?.();
-  const handleOpenEmails = () => (onOpenEmails || onOpenEmailModal)?.();
+
   return (
     <header className="bg-slate-900 text-white border-b border-slate-800 shadow-xs relative">
-      {/* Top Republic Bar */}
-      <div className="bg-slate-950 px-4 py-1.5 text-xs text-slate-300 border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]"></span>
-            <span className="font-semibold text-slate-100 tracking-wide">Republika ng Pilipinas</span>
-            <span className="text-slate-600 hidden sm:inline">|</span>
-            <span className="text-slate-300 hidden sm:inline">Official Portal of DMW Region XII (SOCCSKSARGEN)</span>
-          </div>
-          <div className="flex items-center gap-3 sm:gap-4 text-xs">
-            <button
-              onClick={() => onOpenAccessTest?.()}
-              className="text-amber-400 hover:text-amber-300 flex items-center gap-1.5 transition-colors font-medium cursor-pointer"
-              title="Verify Section 21 Access & Role Security Testing"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Access & Role Testing</span>
-            </button>
-            <button
-              onClick={handleOpenEmails}
-              className="text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="View Simulated Feedback Notification Emails"
-            >
-              <Mail className="w-3.5 h-3.5 text-blue-400" />
-              <span>Email Inbox Simulation</span>
-              {unreadEmailCount > 0 && (
-                <span className="bg-blue-600 text-white font-bold text-[10px] px-1.5 py-0.5 rounded-full shadow-xs">
-                  {unreadEmailCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Main Agency Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
