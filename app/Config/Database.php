@@ -35,7 +35,7 @@ class Database extends Config
         'pConnect' => false,
         'DBDebug'  => false,
         'charset'  => 'utf8mb4',
-        'DBCollat' => 'utf8mb4_general_ci',
+        'DBCollat' => 'utf8mb4_unicode_ci',
         'swapPre'  => '',
         'encrypt'  => false,
         'compress' => false,
@@ -78,7 +78,7 @@ class Database extends Config
         $this->default['hostname'] = (string) (env('database.default.hostname') ?? ($isProduction ? '' : 'localhost'));
         $this->default['username'] = (string) (env('database.default.username') ?? ($isProduction ? '' : 'root'));
         $this->default['password'] = (string) (env('database.default.password') ?? '');
-        $this->default['database'] = (string) (env('database.default.database') ?? ($isProduction ? '' : 'dmw_region12_ims'));
+        $this->default['database'] = (string) (env('database.default.database') ?? ($isProduction ? '' : 'ims_db'));
         $this->default['DBDriver'] = (string) (env('database.default.DBDriver') ?? 'MySQLi');
         $this->default['port']     = (int) (env('database.default.port') ?? 3306);
 
