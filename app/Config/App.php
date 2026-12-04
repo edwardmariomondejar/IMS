@@ -10,14 +10,14 @@ use CodeIgniter\Config\BaseConfig;
 class App extends BaseConfig
 {
     /**
-     * Base URL for the application (Production default: https://ims.dole12.com/)
+     * Base URL for the application (Production default: https://ims.dmw12.com/)
      */
-    public string $baseURL = 'https://ims.dole12.com/';
+    public string $baseURL = 'https://ims.dmw12.com/';
 
     /**
      * Allowed host names
      */
-    public array $allowedHostnames = ['ims.dole12.com', 'www.ims.dole12.com'];
+    public array $allowedHostnames = ['ims.dmw12.com', 'www.ims.dmw12.com'];
 
     /**
      * Index file (clean URLs without index.php)
