@@ -64,9 +64,35 @@ function aistudioMediaPlugin(): Plugin {
 }
 // LINT.ThenChange(//depot/google3/java/com/google/alkali/boq/makersuite/applet_dev_service/templates/initializers/react_theme/vite.config.ts:aistudio_media_plugin)
 
+function excludeCodeIgniterFilesFromDistPlugin(): Plugin {
+  return {
+    name: 'exclude-ci4-files-from-dist',
+    apply: 'build',
+    closeBundle() {
+      const distDir = path.resolve(__dirname, 'dist');
+      for (const fileName of ['index.php', '.htaccess']) {
+        const target = path.join(distDir, fileName);
+        if (fs.existsSync(target) && fs.statSync(target).isFile()) {
+          fs.unlinkSync(target);
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), aistudioMediaPlugin()],
+    base: '/',
+    plugins: [
+      react(),
+      tailwindcss(),
+      aistudioMediaPlugin(),
+      excludeCodeIgniterFilesFromDistPlugin(),
+    ],
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
